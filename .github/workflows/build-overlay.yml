@@ -71,12 +71,18 @@ jobs:
       - name: Locate built framework
         run: |
           set -e
-          FW=$(find overlay/build -name "ZhiyunUI.framework" -type d | head -1)
-          if [ -z "$FW" ]; then echo "::error::找不到 ZhiyunUI.framework"; find overlay/build -name "*.framework" | head; exit 1; fi
+          # 必须取 Products 下的真 framework；EagerLinkingTBDs 里那个只有 .tbd 没有二进制
+          FW=$(find overlay/build/Build/Products -name "ZhiyunUI.framework" -type d | head -1)
+          if [ -z "$FW" ] || [ ! -f "$FW/ZhiyunUI" ]; then
+            echo "::error::找不到带二进制的 ZhiyunUI.framework"
+            find overlay/build -name "ZhiyunUI.framework" -type d | head
+            exit 1
+          fi
           echo "FW=$FW" >> $GITHUB_ENV
           echo "framework = $FW"
           ls -R "$FW" | head -40
           file "$FW/ZhiyunUI"
+          lipo -info "$FW/ZhiyunUI"
 
       - name: Patch original binary (inject LC_LOAD_DYLIB)
         run: |
@@ -91,9 +97,10 @@ jobs:
       - name: Verify patched binary
         run: |
           set -e
-          APP_NAME=$(basename "$APP")
-          APP2="work/patched/Payload/$APP_NAME"
-          BIN="$APP2/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP2/Info.plist")"
+          APP2=$(find work/patched -name "*.app" -type d | head -1)
+          echo "APP2=$APP2"
+          EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP2/Info.plist")
+          BIN="$APP2/$EXE"
           echo "binary = $BIN"
           otool -L "$BIN" | grep -i zhiyun && echo "OK: LC_LOAD_DYLIB 已注入" || echo "WARN: 未找到注入记录"
           echo "--- codesig (应为空) ---"
