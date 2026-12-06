@@ -2,8 +2,18 @@ name: Test Runner
 on:
   workflow_dispatch:
 jobs:
-  probe:
+  probe-ubuntu:
     runs-on: ubuntu-latest
     steps:
       - name: Hello
-        run: echo "RUNNER_OK $(uname -a)"
+        run: echo "UBUNTU_OK $(uname -a)"
+  probe-macos13:
+    runs-on: macos-13
+    steps:
+      - name: Hello
+        run: echo "MACOS13_OK $(uname -a)"
+  probe-macos14:
+    runs-on: macos-14
+    steps:
+      - name: Hello
+        run: echo "MACOS14_OK $(uname -a)"
