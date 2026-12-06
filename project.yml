@@ -1,0 +1,35 @@
+name: ZhiyunRedesign
+options:
+  bundleIdPrefix: com.chery
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  ZhiyunRedesign:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: ZhiyunRedesign
+        excludes:
+          - Info.plist
+          - BridgingHeader.h
+      - path: web
+        buildPhase: resources
+    info:
+      path: ZhiyunRedesign/Info.plist
+      properties:
+        CFBundleDisplayName: 智云互联
+        CFBundleShortVersionString: "3.0.0"
+        CFBundleVersion: "1"
+        UIUserInterfaceStyle: Dark
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chery.assistant.redesign
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        SWIFT_OBJC_BRIDGING_HEADER: ZhiyunRedesign/BridgingHeader.h
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGNING_ALLOWED: "NO"
+        DEVELOPMENT_TEAM: ""
