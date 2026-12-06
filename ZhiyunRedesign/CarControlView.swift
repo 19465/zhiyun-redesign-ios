@@ -22,6 +22,8 @@ struct CarControlView: View {
             VStack(spacing: 14) {
                 header
                 vehicleStage
+                if let snap = snapshotAgeText { snapshotBanner(snap) }
+                roundBar
                 metrics
                 primaryGrid
                 windowSection
@@ -126,6 +128,84 @@ struct CarControlView: View {
             .foregroundStyle(Color.txt2)
         }
         .padding(.vertical, 6)
+    }
+
+
+    // MARK: 快照时效提示（参考原版「车况为约 N 分钟前的快照」）
+
+    private var snapshotAgeText: String? {
+        let raw = store.state.systemDatetime
+        guard !raw.isEmpty else { return nil }
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd HH:mm:ss"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        guard let d = f.date(from: raw) else { return nil }
+        let mins = Int(Date().timeIntervalSince(d) / 60)
+        guard mins >= 5 else { return nil }
+        if mins >= 60 {
+            return "车况为约 \(mins / 60) 小时前的快照"
+        }
+        return "车况为约 \(mins) 分钟前的快照"
+    }
+
+    private func snapshotBanner(_ text: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: 12)).foregroundStyle(Color.warn)
+            Text(text).font(.system(size: 12)).foregroundStyle(Color.warn)
+            Spacer(minLength: 0)
+            Button {
+                store.refresh()
+            } label: {
+                Text("刷新").font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(Color.warn)
+            }.buttonStyle(.plain)
+        }
+        .padding(.horizontal, 12).padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(Color.warn.opacity(0.12))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.warn.opacity(0.28), lineWidth: 1)))
+    }
+
+    // MARK: 三大圆按钮（参考录屏：闪烁鸣笛 / 启动车辆 / 解锁）
+
+    private var roundBar: some View {
+        HStack(spacing: 26) {
+            roundButton(id: "find.flash", title: "闪烁鸣笛", icon: "light.max",
+                        active: false, big: false)
+            roundButton(id: "engine.open", title: store.state.engineRunning ? "熄火" : "启动车辆",
+                        icon: "power", active: store.state.engineRunning, big: true)
+            roundButton(id: "door.open", title: store.state.locked ? "解锁" : "上锁",
+                        icon: store.state.locked ? "lock.open.fill" : "lock.fill",
+                        active: store.state.locked, big: false)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+    }
+
+    private func roundButton(id: String, title: String, icon: String,
+                             active: Bool, big: Bool) -> some View {
+        let base = ControlCatalog.action(id: id)
+        let action: ControlAction? = {
+            guard let b = base else { return nil }
+            if id == "engine.open", store.state.engineRunning {
+                return ControlCatalog.action(id: "engine.close") ?? b
+            }
+            if id == "door.open", !store.state.locked {
+                return ControlCatalog.action(id: "door.close") ?? b
+            }
+            return b
+        }()
+        return RoundActionButton(
+            title: title,
+            systemImage: icon,
+            big: big,
+            active: active,
+            busy: store.runningActionId != nil && store.runningActionId == action?.id
+        ) {
+            if let a = action { run(a) }
+        }
     }
 
     // MARK: 三列指标

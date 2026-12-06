@@ -21,7 +21,19 @@ targets:
         CFBundleDisplayName: 智云互联
         CFBundleShortVersionString: "3.0.0"
         CFBundleVersion: "1"
+        CFBundleDevelopmentRegion: zh_CN
         UIUserInterfaceStyle: Dark
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIRequiredDeviceCapabilities:
+          - arm64
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+        NSFaceIDUsageDescription: 用于车控人脸密码验证
+        NSLocationWhenInUseUsageDescription: 用于显示车辆位置与寻车
+        NSLocationAlwaysAndWhenInUseUsageDescription: 用于显示车辆位置与电子围栏
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chery.assistant.redesign

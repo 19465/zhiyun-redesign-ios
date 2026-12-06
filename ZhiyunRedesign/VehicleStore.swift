@@ -42,6 +42,7 @@ final class VehicleStore: ObservableObject {
     private var pollCheck: ((VehicleState) -> Bool)?
 
     private init() {
+        _ = AuthorityStore.shared.loadFromBundle()
         loadMock()
     }
 
@@ -149,6 +150,14 @@ final class VehicleStore: ObservableObject {
     func execute(_ action: ControlAction, completion: ((Bool, String) -> Void)? = nil) {
         guard runningActionId == nil else {
             completion?(false, "上一条指令还在执行中")
+            return
+        }
+        // 权限门控：972 权限树里 state=0 的节点不允许下发
+        if !AuthorityStore.shared.can(action) {
+            let msg = "当前账号无「\(action.title)」权限"
+            lastError = msg
+            history.insert(.init(title: action.title, detail: msg, ok: false, at: Date()), at: 0)
+            completion?(false, msg)
             return
         }
         runningActionId = action.id
