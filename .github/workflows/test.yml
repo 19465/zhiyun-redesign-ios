@@ -2,18 +2,15 @@ name: Test Runner
 on:
   workflow_dispatch:
 jobs:
-  probe-ubuntu:
-    runs-on: ubuntu-latest
+  probe-latest:
+    runs-on: macos-latest
     steps:
-      - name: Hello
-        run: echo "UBUNTU_OK $(uname -a)"
-  probe-macos13:
-    runs-on: macos-13
+      - run: echo "MACOS_LATEST_OK $(sw_vers)"
+  probe-15:
+    runs-on: macos-15
     steps:
-      - name: Hello
-        run: echo "MACOS13_OK $(uname -a)"
-  probe-macos14:
-    runs-on: macos-14
+      - run: echo "MACOS15_OK $(sw_vers)"
+  probe-15intel:
+    runs-on: macos-15-intel
     steps:
-      - name: Hello
-        run: echo "MACOS14_OK $(uname -a)"
+      - run: echo "MACOS15INTEL_OK $(sw_vers)"
