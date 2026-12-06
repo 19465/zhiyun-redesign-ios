@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#00C8E8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>智云互联 · 重构版</title>
+<style>
+:root{
+  --brand:#00C8E8; --brand2:#046098; --glow:#00E4FF;
+  --bg:#070A10; --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.09);
+  --line:rgba(255,255,255,.10); --txt:#EAF2F7; --txt2:#8BA3B3;
+  --green:#3AE08A; --warn:#FFB020; --danger:#FF5A5A; --purple:#916BD7;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(1200px 700px at 50% -10%,#0B1E33 0%,var(--bg) 55%);color:var(--txt);font-family:-apple-system,"PingFang SC","SF Pro Display",sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+.page{flex:1;overflow-y:auto;padding:0 16px 90px;display:none}
+.page.active{display:block}
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.topbar .title{font-size:17px;font-weight:600;flex:1}
+.topbar .chip{font-size:12px;color:var(--txt2);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:5px 10px}
+.iconbtn{width:36px;height:36px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--txt2);font-size:16px;cursor:pointer}
+/* 通用卡片 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.sec-title{font-size:13px;color:var(--txt2);margin:16px 0 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:88px;cursor:pointer;transition:.15s}
+.tile:active{background:var(--card2);transform:scale(.97)}
+.tile .ic{font-size:22px}
+.tile .lb{font-size:12px;color:var(--txt)}
+.tile.on{background:linear-gradient(160deg,rgba(0,200,232,.20),rgba(4,96,152,.14));border-color:var(--brand)}
+.tile.on .ic{color:var(--glow)}
+/* 车体 */
+.car-stage{position:relative;height:290px;display:flex;align-items:center;justify-content:center}
+.car-svg{width:300px;height:auto}
+.tyre-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tyre-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tyre-card .pos{font-size:11px;color:var(--txt2);margin-bottom:6px}
+.tyre-card .row{display:flex;align-items:baseline;gap:8px}
+.tyre-card .pressure{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.tyre-card .temp{font-size:12px;color:var(--txt2)}
+.tyre-card .state{margin-left:auto;font-size:11px;padding:3px 8px;border-radius:10px;background:rgba(58,224,138,.14);color:var(--green)}
+.tyre-card .state.warn{background:rgba(255,176,32,.14);color:var(--warn)}
+/* 首页电量油量 */
+.eo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.eo .b{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.eo .b .t{font-size:12px;color:var(--txt2);display:flex;align-items:center;gap:6px}
+.eo .b .v{font-size:30px;font-weight:700;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.eo .b .s{font-size:11px;color:var(--txt2)}
+.eo .bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:10px;overflow:hidden}
+.eo .bar i{display:block;height:100%;border-radius:3px}
+/* 列表 */
+.list-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.list-item:active{background:var(--card2)}
+.list-item .ic{width:38px;height:38px;border-radius:10px;background:rgba(0,200,232,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.list-item .info{flex:1;min-width:0}
+.list-item .t{font-size:14px}
+.list-item .d{font-size:12px;color:var(--txt2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-item .r{font-size:11px;color:var(--txt2);flex-shrink:0}
+.badge{font-size:10px;background:var(--danger);color:#fff;border-radius:9px;padding:1px 6px;margin-left:6px}
+/* 底部导航 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:76px;background:rgba(9,16,24,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:40}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--txt2);font-size:11px;cursor:pointer}
+.tab.on{color:var(--glow)}
+.tab .t{font-size:20px}
+/* 弹层 */
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(414px,100%);background:#0D1622;border-radius:24px 24px 0 0;border:1px solid var(--line);padding:18px 20px calc(20px + env(safe-area-inset-bottom));display:none;z-index:50}
+.sheet.show{display:block}
+.sheet .h{display:flex;align-items:center;margin-bottom:14px}
+.sheet .h .t{font-size:16px;font-weight:600;flex:1}
+.sheet .close{width:30px;height:30px;border-radius:8px;background:var(--card);color:var(--txt2);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sheet .sub{font-size:13px;color:var(--txt2);margin-bottom:12px}
+.sheet .b{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;cursor:pointer;margin-bottom:10px}
+.sheet .b .ic{font-size:22px;color:var(--brand)}
+.sheet .b .n{font-size:14px}
+.sheet .b .s{font-size:11px;color:var(--txt2);margin-top:2px}
+.sheet .confirm{margin-top:16px;width:207px;margin-left:auto;margin-right:auto;height:46px;border-radius:12px;background:linear-gradient(90deg,var(--brand),var(--brand2));color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;display:none;z-index:99;max-width:80%;text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ============ 车控页 ============ -->
+  <div class="page active" id="pg-car">
+    <div class="topbar"><div class="iconbtn" onclick="switchTab(1)">‹</div><div class="title">车控</div><div class="chip">● 已连接</div><div class="iconbtn">⚙</div></div>
+    <div class="car-stage">
+      <svg class="car-svg" viewBox="0 0 330 200" fill="none">
+        <defs><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18A6C8"/><stop offset="1" stop-color="#0B4E72"/></linearGradient></defs>
+        <ellipse cx="165" cy="178" rx="120" ry="10" fill="rgba(0,0,0,.45)"/>
+        <path d="M55 118 C60 84 110 60 165 58 C220 60 272 84 278 118 C282 132 280 142 274 150 L262 152 L258 132 L72 132 L68 152 L56 150 C50 142 48 132 55 118 Z" fill="url(#body)" stroke="rgba(0,200,232,.4)"/>
+        <rect x="120" y="74" width="90" height="40" rx="8" fill="rgba(0,228,255,.28)" stroke="rgba(0,228,255,.5)"/>
+        <path d="M278 108 L294 104 L292 120 L278 118 Z" fill="#BDEFFF"/>
+        <path d="M55 108 L41 104 L43 120 L55 118 Z" fill="#BDEFFF"/>
+        <rect x="82" y="120" width="74" height="40" rx="6" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.16)"/>
+        <rect x="178" y="120" width="74" height="40" rx="6" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.16)"/>
+        <rect x="92" y="134" width="20" height="4" rx="2" fill="rgba(255,255,255,.35)"/>
+        <rect x="218" y="134" width="20" height="4" rx="2" fill="rgba(255,255,255,.35)"/>
+        <path d="M268 120 L292 118 L296 140 L270 140 Z" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.14)"/>
+        <circle cx="100" cy="156" r="20" fill="#0A0D12" stroke="#1C2630" stroke-width="6"/>
+        <circle cx="232" cy="156" r="20" fill="#0A0D12" stroke="#1C2630" stroke-width="6"/>
+        <circle cx="100" cy="156" r="8" fill="#2A3A48"/>
+        <circle cx="232" cy="156" r="8" fill="#2A3A48"/>
+      </svg>
+    </div>
+    <div class="tyre-grid">
+      <div class="tyre-card"><div class="pos">左前轮</div><div class="row"><span class="pressure">2.4</span><span class="temp">bar · 24°C</span><span class="state">正常</span></div></div>
+      <div class="tyre-card"><div class="pos">右前轮</div><div class="row"><span class="pressure">2.3</span><span class="temp">bar · 25°C</span><span class="state">正常</span></div></div>
+      <div class="tyre-card"><div class="pos">左后轮</div><div class="row"><span class="pressure">2.2</span><span class="temp">bar · 26°C</span><span class="state warn">偏低</span></div></div>
+      <div class="tyre-card"><div class="pos">右后轮</div><div class="row"><span class="pressure">2.4</span><span class="temp">bar · 25°C</span><span class="state">正常</span></div></div>
+    </div>
+    <div class="sec-title">远程控制</div>
+    <div class="grid3">
+      <div class="tile" onclick="cmd('门锁','1101')"><div class="ic">🔒</div><div class="lb">门锁</div></div>
+      <div class="tile" onclick="cmd('车窗','1103')"><div class="ic">🪟</div><div class="lb">车窗</div></div>
+      <div class="tile" onclick="cmd('天窗','1108')"><div class="ic">☀️</div><div class="lb">天窗</div></div>
+      <div class="tile" onclick="cmd('尾门','1106')"><div class="ic">🚪</div><div class="lb">尾门</div></div>
+      <div class="tile" onclick="cmd('鸣笛寻车','1101')"><div class="ic">🔊</div><div class="lb">鸣笛寻车</div></div>
+      <div class="tile" onclick="cmd('远程启动','1203')"><div class="ic">▶️</div><div class="lb">远程启动</div></div>
+    </div>
+    <div class="sec-title">车内环境</div>
+    <div class="grid3">
+      <div class="tile" onclick="cmd('空调','1105')"><div class="ic">❄️</div><div class="lb">空调</div></div>
+      <div class="tile" onclick="openSheet()"><div class="ic">♨️</div><div class="lb">座椅加热</div></div>
+      <div class="tile" onclick="openSheet()"><div class="ic">🌬️</div><div class="lb">座椅通风</div></div>
+      <div class="tile" onclick="openSheet()"><div class="ic">🪞</div><div class="lb">前窗除霜</div></div>
+      <div class="tile" onclick="openSheet()"><div class="ic">🍃</div><div class="lb">空气净化</div></div>
+      <div class="tile" onclick="cmd('通风','1109')"><div class="ic">💨</div><div class="lb">通风</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 首页 ============ -->
+  <div class="page" id="pg-home">
+    <div class="topbar"><div class="title">首页</div><div class="chip">剩余油量</div><div class="iconbtn">🔔</div></div>
+    <div class="eo">
+      <div class="b"><div class="t">⚡ 电量</div><div class="v">87<span style="font-size:16px">%</span></div><div class="s">续航 436 km</div><div class="bar"><i style="width:87%;background:linear-gradient(90deg,var(--green),#75F4F9)"></i></div></div>
+      <div class="b"><div class="t">⛽ 油量</div><div class="v">12.6<span style="font-size:16px">L</span></div><div class="s">剩余 12.6 升</div><div class="bar"><i style="width:25%;background:linear-gradient(90deg,var(--brand),var(--glow))"></i></div></div>
+    </div>
+    <div class="sec-title">快捷服务</div>
+    <div class="grid3">
+      <div class="tile" onclick="switchTab(0)"><div class="ic">🚗</div><div class="lb">车控</div></div>
+      <div class="tile" onclick="switchTab(2)"><div class="ic">🔌</div><div class="lb">充电</div></div>
+      <div class="tile" onclick="toast('车辆检测')"><div class="ic">🩺</div><div class="lb">车辆检测</div></div>
+      <div class="tile" onclick="switchTab(4)"><div class="ic">🗺️</div><div class="lb">行程记录</div></div>
+      <div class="tile" onclick="switchTab(2)"><div class="ic">🚗💨</div><div class="lb">出行</div></div>
+      <div class="tile" onclick="toast('周边服务')"><div class="ic">📍</div><div class="lb">周边</div></div>
+    </div>
+    <div class="sec-title">车辆状态</div>
+    <div class="list-item" onclick="toast('门锁正常')"><div class="ic">🔓</div><div class="info"><div class="t">车门锁</div><div class="d">四门已闭锁</div></div><div class="r">正常</div></div>
+    <div class="list-item" onclick="toast('天窗关闭')"><div class="ic">☀️</div><div class="info"><div class="t">天窗</div><div class="d">已关闭</div></div><div class="r">正常</div></div>
+    <div class="list-item" onclick="toast('左后轮胎压偏低')"><div class="ic">🛞</div><div class="info"><div class="t">胎压</div><div class="d">左后轮 2.2 bar</div></div><div class="r" style="color:var(--warn)">偏低</div></div>
+  </div>
+
+  <!-- ============ 服务页 ============ -->
+  <div class="page" id="pg-service">
+    <div class="topbar"><div class="title">服务</div></div>
+    <div class="sec-title">充电服务</div>
+    <div class="list-item" onclick="toast('预约充电')"><div class="ic">🔌</div><div class="info"><div class="t">预约充电</div><div class="d">在充电枪连接状态下打开，可预约充电时间</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('预约出行')"><div class="ic">🚗💨</div><div class="info"><div class="t">预约出行</div><div class="d">在充电枪连接状态下打开，车辆会提前加热电池和启动空调</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('充电设置')"><div class="ic">⚙️</div><div class="info"><div class="t">充电设置</div><div class="d">每周重复 · 预约时间</div></div><div class="r">›</div></div>
+    <div class="sec-title">养修服务</div>
+    <div class="list-item" onclick="toast('预约保养')"><div class="ic">🔧</div><div class="info"><div class="t">预约保养</div><div class="d">请选择预约的店</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('车辆检测')"><div class="ic">🩺</div><div class="info"><div class="t">车辆检测</div><div class="d">远程检测车辆状态</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('道路救援')"><div class="ic">🆘</div><div class="info"><div class="t">道路救援</div><div class="d">一键呼叫救援</div></div><div class="r">›</div></div>
+    <div class="sec-title">更多服务</div>
+    <div class="grid3">
+      <div class="tile" onclick="toast('商城')"><div class="ic">🛒</div><div class="lb">商城</div></div>
+      <div class="tile" onclick="toast('新闻')"><div class="ic">📰</div><div class="lb">奇瑞新闻</div></div>
+      <div class="tile" onclick="toast('拍照')"><div class="ic">📷</div><div class="lb">拍拍</div></div>
+      <div class="tile" onclick="toast('语音')"><div class="ic">🎙️</div><div class="lb">语音控制</div></div>
+      <div class="tile" onclick="toast('下载管理')"><div class="ic">⬇️</div><div class="lb">下载管理</div></div>
+      <div class="tile" onclick="toast('设置')"><div class="ic">⚙️</div><div class="lb">设置</div></div>
+    </div>
+  </div>
+
+  <!-- ============ 消息页 ============ -->
+  <div class="page" id="pg-msg">
+    <div class="topbar"><div class="title">消息</div></div>
+    <div class="list-item" onclick="toast('车控消息')"><div class="ic">🚗</div><div class="info"><div class="t">车控指令已下发</div><div class="d">鸣笛寻车 · 指令已下发至您的爱车</div></div><div class="r">10:28</div></div>
+    <div class="list-item" onclick="toast('安全提醒')"><div class="ic">⚠️</div><div class="info"><div class="t">车辆报警</div><div class="d">检测到车门未上锁</div></div><div class="r">09:15<span class="badge">2</span></div></div>
+    <div class="list-item" onclick="toast('系统通知')"><div class="ic">📢</div><div class="info"><div class="t">系统升级</div><div class="d">新版本 2.0.017 已可用</div></div><div class="r">昨天</div></div>
+    <div class="list-item" onclick="toast('充电完成')"><div class="ic">🔋</div><div class="info"><div class="t">充电完成</div><div class="d">电量已充至 87%</div></div><div class="r">昨天</div></div>
+    <div class="list-item" onclick="toast('行程报告')"><div class="ic">🗺️</div><div class="info"><div class="t">本周行程报告</div><div class="d">本周累计行驶 128 km</div></div><div class="r">周一</div></div>
+  </div>
+
+  <!-- ============ 我的页 ============ -->
+  <div class="page" id="pg-mine">
+    <div class="topbar"><div class="title">我的</div><div class="iconbtn">⚙</div></div>
+    <div class="card" style="display:flex;align-items:center;gap:14px">
+      <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));display:flex;align-items:center;justify-content:center;font-size:22px">👤</div>
+      <div><div style="font-size:16px;font-weight:600">138****8000</div><div style="font-size:12px;color:var(--txt2);margin-top:3px">已绑定 · 星途揽月</div></div>
+    </div>
+    <div class="sec-title">我的爱车</div>
+    <div class="list-item" onclick="toast('车辆信息')"><div class="ic">🚙</div><div class="info"><div class="t">星途揽月 T26</div><div class="d">VIN: NEUTESTVINCL00044</div></div><div class="r">›</div></div>
+    <div class="sec-title">行程与里程</div>
+    <div class="list-item" onclick="switchTab(4)"><div class="ic">🗺️</div><div class="info"><div class="t">行程记录</div><div class="d">查看历史轨迹</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('我的里程')"><div class="ic">📏</div><div class="info"><div class="t">我的里程</div><div class="d">上次行程 · 本周行程</div></div><div class="r">›</div></div>
+    <div class="sec-title">安全与账号</div>
+    <div class="list-item" onclick="toast('图形密码')"><div class="ic">🔐</div><div class="info"><div class="t">图形密码</div><div class="d">图形密码设置</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('登录')"><div class="ic">🔑</div><div class="info"><div class="t">账号登录</div><div class="d">密码登录 / 验证码登录 / 微信 / AppleID</div></div><div class="r">›</div></div>
+    <div class="list-item" onclick="toast('关于')"><div class="ic">ℹ️</div><div class="info"><div class="t">关于智云互联</div><div class="d">版本 2.0.017</div></div><div class="r">›</div></div>
+  </div>
+
+  <!-- ============ 行程记录页（Tab 外，从我的/首页进入） ============ -->
+  <div class="page" id="pg-trip">
+    <div class="topbar"><div class="iconbtn" onclick="switchTab(4)">‹</div><div class="title">行程记录</div></div>
+    <div class="card">
+      <div style="font-size:13px;color:var(--txt2);margin-bottom:8px">本周累计</div>
+      <div style="font-size:28px;font-weight:700">128<span style="font-size:14px;color:var(--txt2)"> km</span></div>
+    </div>
+    <div class="list-item"><div class="ic" style="background:rgba(58,224,138,.12)">🟢</div><div class="info"><div class="t">会展中心</div><div class="d">青年大街 · 十三纬路 → 会展中心</div></div><div class="r">12.8 km<br>35 min</div></div>
+    <div class="list-item"><div class="ic" style="background:rgba(0,200,232,.12)">🔵</div><div class="info"><div class="t">八经六婆串香</div><div class="d">十三纬路 → 八经六婆串香</div></div><div class="r">5.6 km<br>18 min</div></div>
+    <div class="list-item"><div class="ic" style="background:rgba(145,107,215,.12)">🟣</div><div class="info"><div class="t">回家</div><div class="d">会展中心 → 青年大街</div></div><div class="r">18.4 km<br>42 min</div></div>
+  </div>
+</div>
+
+<!-- 指令弹层 -->
+<div class="sheet" id="sheet">
+  <div class="h"><div class="t">请选择需要开启的选项</div><div class="close" onclick="closeSheet()">✕</div></div>
+  <div class="sub">空调设定温度</div>
+  <div class="b" onclick="sheetAct('座椅加热','1107')"><span class="ic">♨️</span><div><div class="n">座椅加热</div><div class="s">主驾 / 副驾</div></div></div>
+  <div class="b" onclick="sheetAct('座椅通风','1107')"><span class="ic">🌬️</span><div><div class="n">座椅通风</div><div class="s">主驾 / 副驾</div></div></div>
+  <div class="b" onclick="sheetAct('前窗除霜','1105')"><span class="ic">🪞</span><div><div class="n">前窗除霜</div><div class="s">快速除雾</div></div></div>
+  <div class="b" onclick="sheetAct('空气净化','1105')"><span class="ic">🍃</span><div><div class="n">空气净化</div><div class="s">负离子净化</div></div></div>
+  <div class="confirm" onclick="sheetConfirm()">确 定</div>
+</div>
+
+<div class="tabbar">
+  <div class="tab on" data-t="car" onclick="switchTab(0)"><span class="t">🚗</span>车控</div>
+  <div class="tab" data-t="home" onclick="switchTab(1)"><span class="t">🏠</span>首页</div>
+  <div class="tab" data-t="service" onclick="switchTab(2)"><span class="t">🛠️</span>服务</div>
+  <div class="tab" data-t="msg" onclick="switchTab(3)"><span class="t">💬</span>消息</div>
+  <div class="tab" data-t="mine" onclick="switchTab(4)"><span class="t">👤</span>我的</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const CMD = { '1101':'鸣笛寻车', '1103':'车窗', '1108':'天窗', '1106':'尾门', '1105':'空调', '1109':'通风', '1203':'远程启动', '1107':'座椅加热/通风' };
+const PAGES = ['pg-car','pg-home','pg-service','pg-msg','pg-mine'];
+let toastTimer;
+function showToast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.style.display='none',1500);}
+function toast(t){showToast(t);}
+function switchTab(i){
+  PAGES.forEach((p,j)=>document.getElementById(p).classList.toggle('active', j===i));
+  document.querySelectorAll('.tabbar .tab').forEach((t,j)=>t.classList.toggle('on', j===i));
+  document.getElementById('pg-trip').classList.remove('active');
+}
+function showTrip(){PAGES.forEach(p=>document.getElementById(p).classList.remove('active'));document.getElementById('pg-trip').classList.add('active');document.querySelectorAll('.tabbar .tab').forEach(t=>t.classList.remove('on'));}
+function cmd(name, id){
+  if(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.zhiyun){
+    window.webkit.messageHandlers.zhiyun.postMessage({action:'sendCommand', instruction:id, subType:name});
+    showToast('指令已下发：'+name);
+  } else {
+    showToast('演示模式 · '+name+' ('+id+')');
+  }
+}
+function openSheet(){document.getElementById('sheet').classList.add('show');}
+function closeSheet(){document.getElementById('sheet').classList.remove('show');}
+function sheetAct(name,id){showToast('已选：'+name);}
+function sheetConfirm(){closeSheet();showToast('指令已下发');}
+</script>
+</body>
+</html>

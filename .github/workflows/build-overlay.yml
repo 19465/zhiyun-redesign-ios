@@ -1,0 +1,112 @@
+name: Build Overlay IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "overlay/**"
+      - "patch_ipa.py"
+      - "original/**"
+      - ".github/workflows/build-overlay.yml"
+
+jobs:
+  overlay:
+    runs-on: macos-15
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Locate original IPA
+        run: |
+          set -e
+          ls -la original/ 2>/dev/null || true
+          IPA=$(ls original/*.ipa 2>/dev/null | head -1 || true)
+          if [ -z "$IPA" ]; then echo "::error::original/*.ipa 不存在"; exit 1; fi
+          echo "IPA=$IPA" >> $GITHUB_ENV
+          echo "找到 $IPA ($(du -h "$IPA" | cut -f1))"
+
+      - name: Unpack original IPA
+        run: |
+          set -e
+          rm -rf work && mkdir -p work/unpacked
+          unzip -q "$IPA" -d work/unpacked
+          ls work/unpacked/Payload/
+          APP=$(ls -d work/unpacked/Payload/*.app | head -1)
+          echo "APP=$APP" >> $GITHUB_ENV
+          echo "APP_NAME=$(basename "$APP")" >> $GITHUB_ENV
+          echo "app = $APP"
+
+      - name: Generate Xcode project
+        working-directory: overlay
+        run: xcodegen generate
+
+      - name: Build ZhiyunUI.framework
+        working-directory: overlay
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ZhiyunUI.xcodeproj \
+            -scheme ZhiyunUI \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            ARCHS=arm64 \
+            build 2>&1 | tee /tmp/build.log | grep -E "(error:|warning: .*(deprecated|unused)|BUILD|Compiling|Linking)" | tail -200
+
+      - name: Locate built framework
+        run: |
+          set -e
+          FW=$(find overlay/build -name "ZhiyunUI.framework" -type d | head -1)
+          if [ -z "$FW" ]; then echo "::error::找不到 ZhiyunUI.framework"; find overlay/build -name "*.framework" | head; exit 1; fi
+          echo "FW=$FW" >> $GITHUB_ENV
+          echo "framework = $FW"
+          ls -R "$FW" | head -40
+          file "$FW/ZhiyunUI"
+
+      - name: Patch original binary (inject LC_LOAD_DYLIB)
+        run: |
+          set -e
+          python3 patch_ipa.py \
+            --app "$APP" \
+            --framework "$FW" \
+            --install-path "@executable_path/Frameworks/ZhiyunUI.framework/ZhiyunUI" \
+            --keep-work "work/patched" \
+            --out "build/ZhiyunOverlay.ipa"
+
+      - name: Verify patched binary
+        run: |
+          set -e
+          APP_NAME=$(basename "$APP")
+          APP2="work/patched/Payload/$APP_NAME"
+          BIN="$APP2/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP2/Info.plist")"
+          echo "binary = $BIN"
+          otool -L "$BIN" | grep -i zhiyun && echo "OK: LC_LOAD_DYLIB 已注入" || echo "WARN: 未找到注入记录"
+          echo "--- codesig (应为空) ---"
+          otool -l "$BIN" | grep -A2 LC_CODE_SIGNATURE || echo "OK: 代码签名已剥离"
+          echo "--- frameworks ---"
+          ls "$APP2/Frameworks" | grep -i zhiyun || true
+          echo "--- 产物 ---"
+          ls -lh build/
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZhiyunOverlay-IPA
+          path: build/ZhiyunOverlay.ipa
+          if-no-files-found: error
+          compression-level: 0

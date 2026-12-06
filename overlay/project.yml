@@ -1,0 +1,47 @@
+name: ZhiyunOverlay
+options:
+  bundleIdPrefix: com.chery.overlay
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  minimumXcodeGenVersion: "2.0"
+
+# 这个工程只编 ZhiyunUI.framework（注入层），
+# 然后把 framework 塞进原版 智云互联.app/Frameworks/ 并打 LC_LOAD_DYLIB。
+targets:
+  ZhiyunUI:
+    type: framework
+    platform: iOS
+    sources:
+      - path: ZhiyunUI
+        excludes:
+          - "Info.plist"
+          - "Resources/**"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chery.overlay.zhiyunui
+        PRODUCT_NAME: ZhiyunUI
+        MODULE_NAME: ZhiyunUI
+        DEFINES_MODULE: YES
+        MACH_O_TYPE: mh_dylib
+        DYLIB_INSTALL_NAME_BASE: "@executable_path/Frameworks"
+        LD_DYLIB_INSTALL_NAME: "@executable_path/Frameworks/ZhiyunUI.framework/ZhiyunUI"
+        SKIP_INSTALL: NO
+        ENABLE_BITCODE: NO
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: NO
+        CLANG_ENABLE_MODULES: YES
+        ONLY_ACTIVE_ARCH: NO
+        ARCHS: arm64
+        VALID_ARCHS: arm64
+        SWIFT_OBJC_BRIDGING_HEADER: ZhiyunUI/BridgingHeader.h
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @loader_path/Frameworks /usr/lib/swift"
+    info:
+      path: ZhiyunUI/Info.plist
+    resources:
+      - path: ZhiyunUI/Resources
