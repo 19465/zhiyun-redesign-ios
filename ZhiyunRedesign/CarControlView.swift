@@ -26,7 +26,7 @@ struct CarControlView: View {
                 primaryGrid
                 windowSection
                 quickSection
-                if !store.state.tyreWarning.isEmpty { tyreWarningCard }
+                if let tw = store.state.tyreWarning, !tw.isEmpty { tyreWarningCard(tw) }
                 footer
             }
             .padding(.horizontal, 16)
@@ -258,10 +258,10 @@ struct CarControlView: View {
         }
     }
 
-    private var tyreWarningCard: some View {
+    private func tyreWarningCard(_ text: String) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color.warn)
-            Text(store.state.tyreWarning).font(.system(size: 12)).foregroundStyle(Color.txt)
+            Text(text).font(.system(size: 12)).foregroundStyle(Color.txt)
             Spacer()
         }
         .padding(12)

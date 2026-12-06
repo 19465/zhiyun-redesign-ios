@@ -8,7 +8,7 @@ struct ConceptWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let cfg = WKWebViewConfiguration()
         cfg.allowsInlineMediaPlayback = true
-        let handler = JSBridge(webView: nil)
+        let handler = JSBridge()
         cfg.userContentController.add(handler, name: JSBridge.name)
         context.coordinator.bridge = handler
 
