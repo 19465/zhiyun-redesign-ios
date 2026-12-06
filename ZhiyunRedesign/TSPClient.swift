@@ -49,13 +49,13 @@ struct ControlInstruction: Codable {
 }
 
 // MARK: - TSP 响应通用模型
-struct TSPResponse<T: Decodable>: Decodable {
+struct TSPResponse<T: Codable>: Codable {
     var resultCode: String
     var resultMsg: String
     var data: T
 }
 
-struct TSPEmptyData: Decodable {}
+struct TSPEmptyData: Codable {}
 
 // MARK: - 网络客户端
 final class TSPClient {
