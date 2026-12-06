@@ -16,6 +16,9 @@ struct CarControlView: View {
     @State private var pendingAction: ControlAction?
     @State private var toastText: String?
     @State private var toastTask: Task<Void, Never>?
+    /// 车模 3D 旋转角（拖动旋转，松手回正）
+    @State private var carAngle: Double = 0
+    @State private var carDragStart: Double = 0
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -108,17 +111,47 @@ struct CarControlView: View {
             .lineLimit(1)
 
             ZStack {
+                // 地面光斑倒影
+                Ellipse()
+                    .fill(RadialGradient(colors: [Color.brand.opacity(0.28), .clear],
+                                         center: .center, startRadius: 2, endRadius: 120))
+                    .frame(width: 230, height: 42)
+                    .offset(y: 62)
+                    .blur(radius: 6)
+
                 if let ui = UIImage(named: "car_t26") {
                     Image(uiImage: ui)
                         .resizable().scaledToFit()
                         .frame(maxHeight: 170)
-                        .shadow(color: .black.opacity(0.5), radius: 18, y: 14)
+                        .shadow(color: .black.opacity(0.55), radius: 18, y: 14)
+                        .rotation3DEffect(.degrees(carAngle), axis: (x: 0, y: 1, z: 0),
+                                          perspective: 0.55)
                 } else {
                     Image(systemName: "car.fill")
                         .font(.system(size: 90)).foregroundStyle(Color.brand.opacity(0.6))
                 }
             }
             .frame(maxWidth: .infinity).frame(height: 176)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture()
+                    .onChanged { v in
+                        let delta = Double(v.translation.width) * 0.35
+                        carAngle = max(-55, min(55, carDragStart + delta))
+                    }
+                    .onEnded { _ in
+                        carDragStart = 0
+                        withAnimation(.spring(response: 0.55, dampingFraction: 0.62)) {
+                            carAngle = 0
+                        }
+                    }
+            )
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "arrow.left.and.right")
+                    .font(.system(size: 9))
+                    .foregroundStyle(Color.txt2.opacity(0.6))
+                    .padding(.trailing, 2)
+            }
 
             HStack(spacing: 6) {
                 Image(systemName: "clock").font(.system(size: 10))
