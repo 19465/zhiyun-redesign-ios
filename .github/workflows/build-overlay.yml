@@ -78,6 +78,12 @@ jobs:
             find overlay/build -name "ZhiyunUI.framework" -type d | head
             exit 1
           fi
+          # 把资源（SERVICE_911/972、car_t26、index.html）塞进 framework 根目录。
+          # ZYResource.bundle 的第二分支就是检测 framework 根里的 index.html。
+          mkdir -p "$FW"
+          cp -f overlay/ZhiyunUI/Resources/* "$FW/" 2>/dev/null || true
+          echo "framework resources:"
+          ls -1 "$FW" | grep -E "(SERVICE_|car_t26|index.html)" || echo "WARN: 资源未复制"
           echo "FW=$FW" >> $GITHUB_ENV
           echo "framework = $FW"
           ls -R "$FW" | head -40
