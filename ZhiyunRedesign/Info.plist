@@ -27,6 +27,12 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSFaceIDUsageDescription</key>
+	<string>用于车控人脸密码验证</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>用于显示车辆位置与寻车</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>用于显示车辆位置与电子围栏</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

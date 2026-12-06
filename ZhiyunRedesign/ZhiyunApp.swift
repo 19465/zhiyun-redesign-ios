@@ -1,6 +1,24 @@
 import SwiftUI
 
+// MARK: - 智云互联 · 重构版
+// 入口：SwiftUI App。原生界面（SwiftUI）+ 真实车控协议（970/911/972）。
+// 旧版 HTML 概念稿保留在 web/ 目录，可在「我的 → 概念稿预览」里打开对照。
+
+@main
+struct ZhiyunApp: App {
+
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .preferredColorScheme(.dark)
+        }
+    }
+}
+
 // MARK: - 品牌主题色（来自原 App Default.plist / DarkMode.plist 解析结果）
+
 extension Color {
     init(hex: UInt32) {
         self.init(.sRGB,

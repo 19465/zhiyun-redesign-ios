@@ -21,6 +21,16 @@ final class JSBridge: NSObject, WKScriptMessageHandler {
         super.init()
     }
 
+    /// 允许先注册 messageHandler、后绑定 webView（UIViewRepresentable 需要）
+    override init() {
+        self.webView = nil
+        super.init()
+    }
+
+    func attach(_ web: WKWebView) {
+        self.webView = web
+    }
+
     func userContentController(_ userContentController: WKUserContentController,
                                didReceive message: WKScriptMessage) {
         guard message.name == JSBridge.name,

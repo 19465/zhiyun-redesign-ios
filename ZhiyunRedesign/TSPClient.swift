@@ -79,6 +79,7 @@ final class TSPClient {
             globalId: TSPCrypto.makeGlobalId(deviceFingerprintHex: deviceFingerprint()),
             requestId: UUID().uuidString
         ).asParams
+        body.merge(SessionStore.shared.commonParams) { _, new in new }
         body.merge(params) { _, new in new }
 
         let scode = TSPCrypto.createSCode(
