@@ -55,7 +55,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project ZhiyunUI.xcodeproj \
+            -project ZhiyunOverlay.xcodeproj \
             -scheme ZhiyunUI \
             -configuration Release \
             -sdk iphoneos \
